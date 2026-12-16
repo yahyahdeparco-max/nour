@@ -1,11 +1,15 @@
 package app.nour.islam;
 
+import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -22,8 +26,12 @@ public class MainActivity extends Activity {
     private static final String HOTE = WebViewAssetLoader.DEFAULT_DOMAIN;
     private static final int CHOIX_FICHIER = 1;
     private WebView web;
+    private static final int MICRO_PAGE = 8;
     private ValueCallback<Uri[]> attente;
+    private PermissionRequest demande;
+    private Ecoute ecoute;
 
+    @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle etat) {
         super.onCreate(etat);
@@ -35,6 +43,9 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(true);
         s.setTextZoom(100);
+        s.setMediaPlaybackRequiresUserGesture(false); // versets à la suite
+        ecoute = new Ecoute(this, web);
+        web.addJavascriptInterface(ecoute, "NourVoix"); // seule notre page est ouverte dans cette vue
 
         WebViewAssetLoader fichiers = new WebViewAssetLoader.Builder()
                 .addPathHandler("/", new WebViewAssetLoader.AssetsPathHandler(this))
@@ -54,6 +65,19 @@ public class MainActivity extends Activity {
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(PermissionRequest r) {
+                boolean micro = r.getResources().length == 1 && PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r.getResources()[0]);
+                if (!micro || !HOTE.equals(r.getOrigin().getHost())) {
+                    r.deny();
+                } else if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                    r.grant(r.getResources());
+                } else {
+                    demande = r;
+                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, MICRO_PAGE);
+                }
+            }
+
             @Override
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> retour, FileChooserParams p) {
                 if (attente != null) attente.onReceiveValue(null);
@@ -97,6 +121,19 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onRequestPermissionsResult(int code, String[] droits, int[] resultats) {
+        super.onRequestPermissionsResult(code, droits, resultats);
+        boolean oui = resultats.length > 0 && resultats[0] == PackageManager.PERMISSION_GRANTED;
+        if (code == Ecoute.DROIT_MICRO) {
+            ecoute.droit(oui);
+        } else if (code == MICRO_PAGE && demande != null) {
+            if (oui) demande.grant(demande.getResources());
+            else demande.deny();
+            demande = null;
+        }
+    }
+
+    @Override
     protected void onSaveInstanceState(Bundle etat) {
         super.onSaveInstanceState(etat);
         web.saveState(etat);
@@ -123,6 +160,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        ecoute.ferme();
         web.destroy();
         super.onDestroy();
     }

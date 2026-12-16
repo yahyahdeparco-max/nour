@@ -19,6 +19,10 @@ PY
 adb shell pidof app.nour.islam
 adb logcat -d > journal.txt
 if grep -E "FATAL EXCEPTION|chromium.*(Uncaught|SyntaxError|ReferenceError|TypeError)" journal.txt; then echo "L'appli a une erreur"; exit 1; fi
+adb forward tcp:9229 "localabstract:webview_devtools_remote_$(adb shell pidof app.nour.islam | tr -d '\r')"
+adb shell pm grant app.nour.islam android.permission.RECORD_AUDIO
+node scripts/essai-pont.mjs
+adb shell pidof app.nour.islam
 adb shell uiautomator dump /sdcard/vue.xml || true
 adb shell cat /sdcard/vue.xml > vue.xml || true
-grep -qE "Commencer le Coran|à [0-9]{2}:[0-9]{2}" vue.xml && echo "L'appli s'ouvre et affiche l'accueil" || echo "::warning::Texte de l'accueil non lu, regarder essai.png"
+grep -qE "mon compte" vue.xml && echo "L'appli s'ouvre et affiche la création de compte" || echo "::warning::Texte de la page de compte non lu, regarder essai.png"
