@@ -8,7 +8,7 @@ fs.cpSync('web', S, { recursive: true });
 fs.mkdirSync(`${S}/quran`); fs.mkdirSync(`${S}/fonts`);
 fs.mkdirSync('.paquets', { recursive: true });
 fs.writeFileSync('.paquets/package.json', '{"private":true}');
-execSync('npm install --no-audit --no-fund --ignore-scripts quran-json@3.1.2 @fontsource/amiri@5 @fontsource/amiri-quran@5 @fontsource/figtree@5 @fontsource/reem-kufi@5', { cwd: '.paquets', stdio: 'inherit' });
+execSync('npm install --no-audit --no-fund --ignore-scripts quran-json@3.1.2 @supabase/supabase-js@2 @fontsource/amiri@5 @fontsource/amiri-quran@5 @fontsource/figtree@5 @fontsource/reem-kufi@5', { cwd: '.paquets', stdio: 'inherit' });
 const M = '.paquets/node_modules';
 
 let total = 0;
@@ -29,9 +29,13 @@ for (const [p, graisses] of [['amiri', [400]], ['amiri-quran', [400]], ['figtree
   }
 fs.writeFileSync(`${S}/fonts/polices.css`, css);
 
+fs.copyFileSync(`${M}/@supabase/supabase-js/dist/umd/supabase.js`, `${S}/supabase.js`);
+
 let h = fs.readFileSync(`${S}/index.html`, 'utf8');
 const avant = h;
 h = h.replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]*>/, '<link rel="stylesheet" href="fonts/polices.css">\n<script>window.NOUR_LOCAL = true</script>');
+h = h.replace('<script src="app.js">', '<script src="supabase.js"></script>\n<script src="serveur.js"></script>\n<script src="app.js">');
+if (!h.includes('serveur.js')) throw Error('Chat non branché');
 if (h === avant) throw Error('Lien des polices introuvable dans index.html');
 fs.writeFileSync(`${S}/index.html`, h);
 console.log(`Prêt : ${total} versets, ${fs.readdirSync(`${S}/fonts`).length - 1} fichiers de police`);

@@ -9,3 +9,6 @@ essai.png
 journal.txt
 vue.xml
 brut.bin
+chat*.png
+node_modules/
+package-lock.json

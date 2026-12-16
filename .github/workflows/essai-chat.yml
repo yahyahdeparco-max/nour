@@ -1,0 +1,23 @@
+name: Essayer le chat
+on:
+  workflow_dispatch:
+    inputs: { code: { description: "Code d'invitation d'essai", required: true } }
+permissions: { contents: read }
+jobs:
+  chat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/preparer.mjs
+      - run: npm install --no-save --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Deux personnes se parlent
+        env: { CODE: '${{ inputs.code }}' }
+        run: |
+          echo "::add-mask::$CODE"
+          node scripts/essai-chat.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: captures, path: 'chat*.png' }
