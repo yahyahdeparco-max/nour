@@ -21,6 +21,11 @@ import android.widget.FrameLayout;
 
 import androidx.webkit.WebViewAssetLoader;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
 /** Affiche l'appli rangée dans l'APK. Tout marche sans connexion. */
 public class MainActivity extends Activity {
     private static final String HOTE = WebViewAssetLoader.DEFAULT_DOMAIN;
@@ -53,7 +58,10 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
-                return fichiers.shouldInterceptRequest(r.getUrl());
+                Uri u = r.getUrl();
+                String c = u.getPath();
+                if (HOTE.equals(u.getHost()) && c != null && c.matches("/recitation/[1-9][0-9]{0,3}\\.mp3")) return verset(c.substring(12));
+                return fichiers.shouldInterceptRequest(u);
             }
 
             @Override
@@ -101,6 +109,20 @@ public class MainActivity extends Activity {
         if (etat == null || web.restoreState(etat) == null) {
             web.loadUrl("https://" + HOTE + "/index.html");
         }
+    }
+
+    /** Va chercher la récitation d'un verset ; la page la garde ensuite sur le téléphone. */
+    private static WebResourceResponse verset(String fichier) {
+        try {
+            HttpURLConnection c = (HttpURLConnection) new URL("https://cdn.islamic.network/quran/audio/64/ar.hudhaify/" + fichier).openConnection();
+            c.setConnectTimeout(12000);
+            c.setReadTimeout(20000);
+            if (c.getResponseCode() == 200) return new WebResourceResponse("audio/mpeg", null, c.getInputStream());
+            c.disconnect();
+        } catch (IOException ignored) {
+            // pas de connexion
+        }
+        return new WebResourceResponse("text/plain", "utf-8", 502, "Indisponible", null, new ByteArrayInputStream(new byte[0]));
     }
 
     private void ouvrir(Intent i) {
