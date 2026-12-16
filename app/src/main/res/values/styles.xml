@@ -1,6 +1,6 @@
 <resources>
     <color name="vert">#06402B</color>
-    <style name="Theme.Nour" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.Nour" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/vert</item>
         <item name="android:statusBarColor">@color/vert</item>
         <item name="android:navigationBarColor">@color/vert</item>

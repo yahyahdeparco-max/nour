@@ -7,12 +7,12 @@
 <meta name="claude:search" content="Application musulmane en français, verte et blanche, avec les onglets à gauche. On y lit les 114 sourates du Coran en arabe et en français, des hadiths avec leur source, les heures de prière par ville, plus de 200 questions et réponses prêtes avec leurs sources, un assistant IA pour le reste, un fil communautaire, des vidéos et des podcasts. Appli Coran, horaires de prière, muslim app, prototype Android.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=Amiri+Quran&family=Figtree:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#04211a);--soft:light-dark(#edf8f1,#0a3227);--soft2:light-dark(#d9f0e2,#114536);--line:light-dark(#d3e8db,#1a4d3d);--ink:light-dark(#0a2b20,#ecf8f1);--mut:light-dark(#4a6a5d,#a3c8b8);--g:light-dark(#0a6b46,#5cd9a2);--btn:light-dark(#0a6b46,#0f7d53);--deep:light-dark(#06402b,#021510);--bad:light-dark(#a3271b,#ffab9f);--rail:60px;--large:232px;--dur:.34s;--e:cubic-bezier(.22,.8,.25,1)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-:root[data-look=clair]{color-scheme:light}:root[data-look=sombre]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fff;--soft:#edf8f1;--soft2:#d9f0e2;--line:#d3e8db;--ink:#0a2b20;--mut:#4a6a5d;--g:#0a6b46;--btn:#0a6b46;--deep:#06402b;--bad:#a3271b;--rail:60px;--large:232px;--dur:.34s;--e:cubic-bezier(.22,.8,.25,1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-look=clair]){color-scheme:dark;--bg:#04211a;--soft:#0a3227;--soft2:#114536;--line:#1a4d3d;--ink:#ecf8f1;--mut:#a3c8b8;--g:#5cd9a2;--btn:#0f7d53;--deep:#021510;--bad:#ffab9f}}
+:root[data-theme=dark]:not([data-look=clair]),:root[data-look=sombre]{color-scheme:dark;--bg:#04211a;--soft:#0a3227;--soft2:#114536;--line:#1a4d3d;--ink:#ecf8f1;--mut:#a3c8b8;--g:#5cd9a2;--btn:#0f7d53;--deep:#021510;--bad:#ffab9f}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow:hidden}
-h1,h2,h3{font-family:'Reem Kufi',Figtree,sans-serif;line-height:1.1;margin:0;font-weight:600}h1{font-size:32px}h2{font-size:23px}h3{font-size:18px;line-height:1.25}p{margin:0}
+h1,h2,h3{font-family:'Reem Kufi',Figtree,sans-serif;line-height:1.1;margin:0;font-weight:600}h1,h2,h3,.ph b,#logo{word-spacing:.16em}h1{font-size:32px}h2{font-size:23px}h3{font-size:18px;line-height:1.25}p{margin:0}
 button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}a{color:var(--g)}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
 :focus-visible{outline:3px solid var(--g);outline-offset:2px}
