@@ -1,0 +1,10 @@
+sortie/
+.paquets/
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
+essai.png
+journal.txt
+vue.xml

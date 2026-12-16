@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nour</title>
+<meta name="claude:search" content="Application musulmane en français, verte et blanche, avec les onglets à gauche. On y lit les 114 sourates du Coran en arabe et en français, des hadiths avec leur source, les heures de prière par ville, plus de 200 questions et réponses prêtes avec leurs sources, un assistant IA pour le reste, un fil communautaire, des vidéos et des podcasts. Appli Coran, horaires de prière, muslim app, prototype Android.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=Amiri+Quran&family=Figtree:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04211a);--soft:light-dark(#edf8f1,#0a3227);--soft2:light-dark(#d9f0e2,#114536);--line:light-dark(#d3e8db,#1a4d3d);--ink:light-dark(#0a2b20,#ecf8f1);--mut:light-dark(#4a6a5d,#a3c8b8);--g:light-dark(#0a6b46,#5cd9a2);--btn:light-dark(#0a6b46,#0f7d53);--deep:light-dark(#06402b,#021510);--bad:light-dark(#a3271b,#ffab9f);--rail:60px;--large:232px;--dur:.34s;--e:cubic-bezier(.22,.8,.25,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-look=clair]{color-scheme:light}:root[data-look=sombre]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:'Reem Kufi',Figtree,sans-serif;line-height:1.1;margin:0;font-weight:600}h1{font-size:32px}h2{font-size:23px}h3{font-size:18px;line-height:1.25}p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}a{color:var(--g)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100%;display:flex;overflow:clip;position:relative}
+#rail{width:var(--rail);flex:none;background:var(--deep);color:#e9f7ef;display:flex;flex-direction:column;transition:width var(--dur) var(--e);overflow:hidden;z-index:5}
+#app.ouvert #rail{width:var(--large)}
+#logo{display:flex;align-items:center;gap:13px;height:60px;padding:0 13px;flex:none;width:100%;text-align:left;font:600 24px 'Reem Kufi',sans-serif;white-space:nowrap}
+#logo svg{width:34px;height:34px;flex:none}
+#nav{position:relative;flex:1;overflow:hidden auto;padding:4px 0;scrollbar-width:none}
+#nav a{position:relative;display:flex;align-items:center;gap:16px;height:46px;margin:2px 7px;padding:0 12px;border-radius:14px;color:#cfeadb;text-decoration:none;font-weight:500;white-space:nowrap;transition:color .2s}
+#nav a span{opacity:0;transform:translateX(-10px);transition:opacity .2s,transform var(--dur) var(--e)}#app.ouvert #nav a span{opacity:1;transform:none}
+#nav a[aria-current]{color:#06402b}#nav a:not([aria-current]):hover{background:#ffffff14}
+#pastille{position:absolute;left:7px;right:7px;top:4px;height:46px;border-radius:14px;background:#fff;transition:transform .42s var(--e)}
+#voile{display:none}
+#vue{flex:1;position:relative;overflow:clip;transition:transform var(--dur) var(--e)}
+.page{position:absolute;inset:0;overflow:hidden auto;background:var(--bg);overscroll-behavior:contain}
+.page.va{animation:av .38s var(--e)}.page.ra{animation:ar .38s var(--e)}.page.sort-av{animation:sav .38s var(--e) forwards}.page.sort-ar{animation:sar .38s var(--e) forwards}
+@keyframes av{from{transform:translateX(100%)}}@keyframes ar{from{transform:translateX(-35%);opacity:.3}}
+@keyframes sav{to{transform:translateX(-35%);opacity:.3}}@keyframes sar{to{transform:translateX(100%)}}
+.page.sort-ar,.page.va{z-index:2;box-shadow:-18px 0 40px #02151033}
+@media(max-width:759px){#rail{position:absolute;inset:0 auto 0 0}#vue{margin-left:var(--rail)}#app.ouvert #vue{transform:translateX(calc(var(--large) - var(--rail)))}#app.ouvert #voile{display:block;position:absolute;inset:0;z-index:4;background:#02151066}#app{position:relative}}
+.w{max-width:1000px;margin:0 auto;padding:20px max(16px,3vw) 56px}
+.tete{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:16px;min-height:44px}
+.ib{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;color:var(--g);transition:background .2s,transform .15s}.ib:hover{background:var(--soft)}.ib:active,.b:active{transform:scale(.95)}.ib.on{background:var(--soft2)}.ib.on svg{fill:currentColor}.ib.on.ligne svg{fill:none}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:14px;background:var(--btn);color:#fff;font-weight:600;text-decoration:none;transition:transform .15s}.b.c{background:var(--soft2);color:var(--ink)}.b.r{background:none;color:var(--bad);box-shadow:inset 0 0 0 1.5px currentColor}.b:disabled{opacity:.5;cursor:default}
+.ch{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:3px;margin:0 -3px 16px}.ch button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--soft);font-weight:500;transition:background .2s,color .2s}.ch button[aria-pressed=true]{background:var(--btn);color:#fff}
+.champ{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:16px;padding:0 14px;min-height:50px;color:var(--mut);margin-bottom:14px}.champ input{flex:1;background:none;border:0;outline:0;min-height:50px;color:var(--ink);width:100%}.champ:focus-within{box-shadow:0 0 0 2px var(--g)}
+input.t,textarea.t,select.t{width:100%;min-height:48px;border-radius:13px;border:1.5px solid var(--line);background:var(--bg);padding:10px 13px}textarea.t{resize:vertical;min-height:96px}label.l{display:block;font-weight:600;margin:14px 0 6px}
+.mut{color:var(--mut)}.pt{font-size:14px}.ar{font-family:'Amiri Quran','Scheherazade New',Amiri,serif;direction:rtl;text-align:right;line-height:2.25}.arh{font-family:Amiri,'Amiri Quran',serif;direction:rtl;text-align:right;font-size:24px;line-height:1.95}
+.vide{text-align:center;padding:44px 16px;color:var(--mut)}.vide svg.i{width:52px;height:52px;margin:0 auto 12px;color:var(--g);stroke-width:1.3}.vide h3{color:var(--ink);margin-bottom:6px}.vide .b{margin-top:16px}
+.note{background:var(--soft);border-radius:16px;padding:14px 16px;font-size:14.5px;margin:16px 0}
+.li>*{animation:monte .4s var(--e) backwards}.li>:nth-child(2){animation-delay:.03s}.li>:nth-child(3){animation-delay:.06s}.li>:nth-child(4){animation-delay:.09s}.li>:nth-child(5){animation-delay:.12s}.li>:nth-child(6){animation-delay:.15s}.li>:nth-child(n+7){animation-delay:.18s}
+.fixe .li>*{animation:none}@keyframes monte{from{opacity:0;transform:translateY(16px)}}
+.act{display:flex;flex-wrap:wrap;gap:2px;margin:8px 0 0 -11px;align-items:center}
+#toast{position:absolute;left:50%;bottom:24px;transform:translate(-50%,90px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;font-weight:500;z-index:20;transition:transform .35s var(--e),visibility .35s;max-width:calc(100% - 32px);visibility:hidden}#toast.on{transform:translate(-50%,0);visibility:visible}
+.tourne{width:30px;height:30px;border-radius:50%;border:3px solid var(--soft2);border-top-color:var(--g);animation:t 1s linear infinite;margin:40px auto}@keyframes t{to{transform:rotate(1turn)}}
+/* ciel */
+.ciel{position:relative;color:#fff;overflow:hidden;isolation:isolate;transition:background 1s}.ciel .sol{position:absolute;inset:auto 0 0;width:100%;height:100%;z-index:-1}.ciel .astre{position:absolute;width:58px;height:58px;margin:-29px;border-radius:50%;z-index:-2}.astre.soleil{background:#fffbe6;box-shadow:0 0 0 14px #fffbe62e,0 0 0 32px #fffbe61a}.astre.lune{background:#eefaf3;box-shadow:inset -13px -5px 0 #b8dcc8}.ciel .et{position:absolute;inset:0;z-index:-3}
+.ciel .txt{padding:22px max(16px,3vw);max-width:1000px;margin:0 auto;position:relative}.ciel .txt h1{font-size:clamp(38px,9vw,54px)}.ciel .reste{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:6px}.ciel .lieu{display:flex;justify-content:space-between;gap:12px;font-weight:500}
+/* prière */
+.maj::first-letter{text-transform:uppercase}
+.ph{display:grid;gap:4px}.ph>div{display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;align-items:center;gap:10px;padding:8px 10px;border-radius:18px;min-height:64px}.ph .ii{width:44px;height:44px;border-radius:14px;background:var(--soft);display:grid;place-items:center;color:var(--g)}.ph b{font:600 20px 'Reem Kufi',sans-serif}.ph .h{font-size:23px;font-weight:600;font-variant-numeric:tabular-nums}.ph .next{background:var(--btn);color:#fff}.ph .next .ii{background:#ffffff26;color:#fff}.ph .next .mut{color:#d9f0e2}
+.ck{width:44px;height:44px;display:grid;place-items:center}.ck i{width:28px;height:28px;border-radius:9px;border:2px solid currentColor;display:grid;place-items:center;color:var(--g);transition:background .2s}.next .ck i{color:#fff}.ck svg{width:18px;height:18px;stroke-width:3;transform:scale(0);transition:transform .25s var(--e)}.ck[aria-pressed=true] svg{transform:scale(1)}
+.jours{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:14px}.jours i{display:flex;flex-direction:column-reverse;height:70px;border-radius:10px;background:var(--soft);overflow:hidden;margin-bottom:5px}.jours i u{background:var(--g);transition:height .4s var(--e)}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:28px;margin-top:30px}
+/* listes */
+.su{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,390px),1fr));column-gap:28px}.su a{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:13px;align-items:center;padding:11px 0;text-decoration:none;color:inherit;border-bottom:1px solid var(--line)}.su a:hover .ros{transform:rotate(45deg)}.su b{display:block;font-size:17px;line-height:1.3}.su .an{font:24px/1.5 Amiri,serif;color:var(--g);direction:rtl}
+.rs{position:relative;width:46px;height:46px;display:grid;place-items:center;font-weight:700;font-size:15px;color:var(--g)}.ros{position:absolute;inset:0;transition:transform .5s var(--e)}.ros path{fill:var(--soft2)}.rs span{position:relative}
+.barre{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:4px;padding:8px max(8px,2vw)}.barre h2{flex:1;font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tsu{background:var(--btn);color:#fff;text-align:center;padding:30px 16px;position:relative;overflow:hidden}.tsu .g{font:46px/1.5 Amiri,serif}.tsu .bas{font-size:27px;line-height:2;margin-top:8px;text-align:center}
+.v{padding:20px 0 12px;border-bottom:1px solid var(--line)}.v .nb{font-weight:700;color:var(--g)}.v .fr{margin-top:10px;max-width:68ch}.v .ph2{color:var(--mut);font-style:italic;margin-top:8px}.v.cache .ar,.v.cache .ph2{filter:blur(11px);user-select:none}.v.vise{animation:vise 2.4s}@keyframes vise{0%,60%{background:var(--soft2)}}
+.ha{padding:24px 0 14px;border-bottom:1px solid var(--line)}.ha .arh{margin:12px 0}.ha blockquote{margin:0;max-width:68ch;font-size:17px}.ha .so{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;font-size:14.5px;color:var(--mut)}.ha .so b{color:var(--g)}
+.ext{background:var(--soft);border-radius:18px;padding:16px 18px;margin:12px 0;display:block;color:inherit;text-decoration:none}.ext .ar{font-size:23px}.ext .arh{font-size:21px}.ext .ti{font-weight:700;color:var(--g);font-size:14.5px}.ext p{margin-top:8px}
+/* assistant */
+.ia{display:flex;height:100%;position:relative;overflow:clip}.convs{width:270px;flex:none;background:var(--soft);display:flex;flex-direction:column;transition:margin var(--dur) var(--e)}.convs .haut{padding:14px 12px 8px}.convs .lst{flex:1;overflow:hidden auto;padding:0 8px 20px}.convs h3{font:600 14px Figtree,sans-serif;color:var(--mut);padding:16px 8px 6px}
+.cv{display:flex;align-items:center;border-radius:13px}.cv>button:first-child{flex:1;text-align:left;padding:10px;min-height:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cv.on{background:var(--soft2);font-weight:600}.cv .ib{width:38px}.cv .ib svg{width:17px;height:17px}.cv .ib:not(.on){opacity:.65}
+.chat{flex:1;display:flex;flex-direction:column}.fil{flex:1;overflow:hidden auto;padding:8px max(16px,3vw) 20px}.fil>div{max-width:720px;margin:0 auto}.q{background:var(--btn);color:#fff;border-radius:20px 20px 5px 20px;padding:11px 16px;width:fit-content;max-width:86%;margin:18px 0 0 auto!important;white-space:pre-wrap;overflow-wrap:anywhere}.rep{margin-top:16px!important;overflow-wrap:anywhere}.rep p,.rep ul,.rep ol{margin:0 0 11px}.rep ul,.rep ol{padding-left:22px}.rep h3{margin:16px 0 8px}
+.envoi{padding:10px max(12px,3vw) 12px}.envoi form{max-width:720px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;background:var(--soft);border-radius:22px;padding:6px 6px 6px 16px}.envoi form:focus-within{box-shadow:0 0 0 2px var(--g)}.envoi textarea{flex:1;border:0;background:none;outline:0;resize:none;max-height:140px;padding:10px 0;line-height:24px}.envoi .go{width:44px;height:44px;border-radius:16px;background:var(--btn);color:#fff;display:grid;place-items:center;flex:none}.envoi p{max-width:720px;margin:7px auto 0;text-align:center;font-size:13px}
+.sg{display:grid;gap:8px;margin-top:20px}.sg button{text-align:left;padding:13px 16px;border-radius:16px;background:var(--soft);min-height:48px}.sg button:hover{background:var(--soft2)}
+.rf{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:13px;background:var(--soft);font-weight:600;text-decoration:none;margin:4px 8px 8px 0}.rf svg{width:18px;height:18px}.rep .arh{margin:4px 0 12px}.rep .act .b{min-height:40px;padding:6px 14px;font-size:15px}#prop{max-width:720px;margin:0 auto;display:grid;gap:6px}#prop button{text-align:left;padding:10px 14px;border-radius:13px;background:var(--soft2);min-height:44px}#prop:not(:empty){margin-bottom:8px}
+.src{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}.src a{background:var(--soft);border-radius:11px;padding:7px 12px;font-size:14px;text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:899px){.convs{position:absolute;inset:0 auto 0 0;z-index:4;width:min(280px,88%);transform:translateX(-102%);transition:transform var(--dur) var(--e),visibility var(--dur);visibility:hidden}.ia.lc .convs{transform:none;visibility:visible;box-shadow:20px 0 60px #02151066}}@media(min-width:900px){.ouvre{display:none}}
+/* communauté, médias */
+.po{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:18px 0 8px;border-bottom:1px solid var(--line)}.av1{width:44px;height:44px;border-radius:15px;background:var(--btn);color:#fff;display:grid;place-items:center;font:600 20px 'Reem Kufi',sans-serif}.po .tx{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:3px}.po .act button:not(.ib){display:flex;align-items:center;gap:7px;min-height:44px;padding:0 11px;border-radius:12px;font-weight:500;color:var(--mut)}.po .act button:hover{background:var(--soft)}.po .act button.on{color:var(--g)}.po .act button.on svg{fill:currentColor}.po .po{border:0;border-left:2px solid var(--line);padding:10px 0 2px 14px}.act svg.i{width:19px;height:19px}
+.comp{background:var(--soft);border-radius:22px;padding:14px;margin-bottom:18px}.comp textarea{width:100%;border:0;outline:0;background:none;resize:none;min-height:74px;padding:4px}.comp .bas{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.me{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:24px}.me video{width:100%;aspect-ratio:16/9;background:var(--deep);border-radius:18px;display:block}.me audio{width:100%;margin-top:10px}.me .po2{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:center}.me .poc{width:72px;height:72px;border-radius:20px;background:var(--btn);color:#fff;display:grid;place-items:center}.me .poc svg{width:34px;height:34px}.me h3{margin-top:10px}
+.form{background:var(--soft);border-radius:22px;padding:4px 18px 18px;margin-bottom:22px}.file{display:flex;align-items:center;gap:12px;border:2px dashed var(--g);border-radius:16px;padding:14px;min-height:64px;cursor:pointer;margin-top:14px}.file:focus-within{outline:3px solid var(--g)}
+.sec{padding:22px 0;border-bottom:1px solid var(--line)}.sw{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;width:100%;text-align:left}.sw i{width:52px;height:31px;border-radius:16px;background:var(--mut);position:relative;flex:none;transition:background .25s}.sw i::after{content:"";position:absolute;left:3px;top:3px;width:25px;height:25px;border-radius:50%;background:#fff;transition:transform .25s var(--e)}.sw[aria-checked=true] i{background:var(--btn)}.sw[aria-checked=true] i::after{transform:translateX(21px)}
+.aj{display:grid;grid-template-columns:minmax(0,1fr) 44px 64px 44px;align-items:center;text-align:center;min-height:48px}.aj span:first-child{text-align:left}
+.prog{height:10px;border-radius:5px;background:var(--soft2);overflow:hidden;margin-top:12px}.prog u{display:block;height:100%;background:var(--g);transition:width .2s}
+mark{background:var(--soft2);color:inherit;border-radius:4px}
+</style>
+<div id="app">
+  <nav id="rail" aria-label="Onglets">
+    <button id="logo" aria-expanded="false" aria-label="Ouvrir ou fermer le menu"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#fff" d="M20 1l5.6 5.4h7.8v7.8L38.800 20l-5.400 5.800v7.800h-7.800L20 39l-5.600-5.400H6.600v-7.800L1.200 20l5.400-5.800V6.400h7.800z"/><path fill="#0a6b46" d="M23.500 10.500a10 10 0 1 0 5.800 14.600A8.200 8.200 0 1 1 23.500 10.500z"/></svg><span>Nour</span></button>
+    <div id="nav"><i id="pastille"></i></div>
+  </nav>
+  <div id="voile"></div>
+  <main id="vue"></main>
+  <div id="toast" role="status"></div>
+</div>
+<script src="data.js"></script>
+<script src="reponses.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

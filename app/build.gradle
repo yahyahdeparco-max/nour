@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'app.nour.islam'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'app.nour.islam'
+        minSdk 24
+        targetSdk 35
+        versionCode((System.getenv('NUMERO') ?: '1').toInteger())
+        versionName "0.${System.getenv('NUMERO') ?: '1'}"
+    }
+    // Clé d'essai, la même à chaque version pour que les mises à jour s'installent par-dessus.
+    // Pour le Play Store, il faudra une clé privée qui n'est jamais mise dans ce dépôt.
+    signingConfigs { essai { storeFile file('essai.keystore'); storePassword 'android'; keyAlias 'essai'; keyPassword 'android' } }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.essai } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds false }
+    // scripts/preparer.mjs remplit ce dossier avant la compilation
+    sourceSets { main { assets.srcDirs = ["${rootDir}/sortie"] } }
+}
+
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
