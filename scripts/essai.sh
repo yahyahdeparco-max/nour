@@ -6,16 +6,15 @@ adb logcat -c
 adb shell am start -W -n app.nour.islam/.MainActivity
 sleep 25
 adb exec-out screencap -p > essai.png
+adb exec-out screencap > brut.bin
 python3 - <<'PY'
-# Le fond de la page doit être blanc en mode clair
-import subprocess, sys
-subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--break-system-packages", "pillow"], check=True)
-from PIL import Image
-im = Image.open("essai.png").convert("RGB"); w, h = im.size
-blanc = sum(min(im.getpixel((x, y))) > 235 for x in range(w // 4, w, 20) for y in range(int(h * .6), int(h * .95), 20))
-total = len(range(w // 4, w, 20)) * len(range(int(h * .6), int(h * .95), 20))
-print(f"Fond blanc : {100 * blanc // total} %")
-sys.exit(blanc < total * .5)
+# Le fond de la page doit être blanc en mode clair (image brute : 16 octets d'en-tête puis RGBA)
+import struct, sys
+d = open("brut.bin", "rb").read(); w, h = struct.unpack("<II", d[:8]); o = len(d) - w * h * 4
+px = [d[o + (y * w + x) * 4:o + (y * w + x) * 4 + 3] for y in range(int(h * .6), int(h * .95), 20) for x in range(w // 4, w, 20)]
+blanc = sum(min(p) > 235 for p in px)
+print(f"Fond blanc : {100 * blanc // len(px)} %")
+sys.exit(blanc < len(px) * .5)
 PY
 adb shell pidof app.nour.islam
 adb logcat -d > journal.txt
